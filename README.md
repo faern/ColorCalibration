@@ -145,7 +145,103 @@ Gamma encoding is more or less specific to the RGB color space. The CIE XYZ and 
 
 #### XYZ <-> RGB
 
-To be written/figured out how to go from CIE xyY <-> RGB.
+Light adds up in a linear space, such as XYZ. And each color space primary has its own XYZ value when at full power. So if you turn on the red and the blue channel to the max, you can get the XYZ value of the resulting color by adding the XYZ values of the red and blue primaries. In linear RGB, the channel values simply scale how much of that primary's XYZ value to use. To get the XYZ value of a linear RGB value (here represented as $R$, $G$ and $B$ with their values in the range 0 to 1) you use:
+
+$XYZ = R * XYZ_{red} + G * XYZ_{green} + B * XYZ_{blue}$
+
+This can be expressed as matrix multiplication. The matrix to multiply the RGB vector with is then a 3x3 matrix with one column per primary containing its XYZ value. For example, to convert a linear sRGB value to XYZ you do:
+
+$$
+\begin{bmatrix}
+X \\
+Y \\
+Z
+\end{bmatrix} =
+\begin{bmatrix}
+0.4124 & 0.3576 & 0.1805 \\
+0.2126 & 0.7152 & 0.0722 \\
+0.0193 & 0.1192 & 0.9505
+\end{bmatrix}
+\begin{bmatrix}
+R \\
+G \\
+B
+\end{bmatrix}
+$$
+
+Written out, that becomes:
+
+$$
+\begin{align}
+X &= 0.4124 \cdot R + 0.3576 \cdot G + 0.1805 \cdot B \\
+Y &= 0.2126 \cdot R + 0.7152 \cdot G + 0.0722 \cdot B \\
+Z &= 0.0193 \cdot R + 0.1192 \cdot G + 0.9505 \cdot B
+\end{align}
+$$
+
+Converting from XYZ to RGB is the same operation, but using the inverse matrix.
+
+To convert between xyY and RGB, go through XYZ. The formulas for converting between XYZ and xyY are in the section about xyY.
+
+##### Obtaining XYZ of RGB primaries
+
+But how do we obtain the XYZ values of the primaries? We only have the chromaticity coordinates (x and y) of the three primaries and the white point.
+
+**Step 1:** Only relative brightness matters. The color space does not define an absolute brightness. So we can choose any luminance (Y) for our white point. It is common to use $Y = 1$. We can now use the xyY -> XYZ formulas to compute the XYZ for the white point in our color space. For example in sRGB where the white point is at $(0.3127, 0.3290)$, we get an XYZ of: $(0.9505, 1, 1.0891)$.
+
+**Step 2:** We don't know the Y value of our primaries yet, but we know the xy coordinate and can use the xyY -> XYZ formulas and leave Y unknown for now. For example here is how that would look for the red primary in sRGB:
+
+$$
+\begin{align}
+X_{red} &= \frac{Y_{red}}{y_{red}} \cdot x_{red} = \frac{Y_{red}}{0.33} \cdot 0.64 = 1.9394 \cdot Y_{red} \\
+Z_{red} &= \frac{Y_{red}}{y_{red}} \cdot (1 - x_{red} - y_{red}) = \frac{Y_{red}}{0.33} \cdot 0.03 = 0.0909 \cdot Y_{red}
+\end{align}
+$$
+
+We do the same for the green (0.3, 0.6) and blue (0.15, 0.06) channels and get:
+
+$$
+\begin{align}
+X_{green} &= 0.5000 \cdot Y_{green} \\
+Z_{green} &= 0.1667 \cdot Y_{green} \\
+X_{blue} &= 2.5000 \cdot Y_{blue} \\
+Z_{blue} &= 13.1667 \cdot Y_{blue}
+\end{align}
+$$
+
+Now the three Y values are the only unknowns.
+
+**Step 3:** We know that adding the XYZ of the three primaries at full power together must result in the white point's XYZ: $XYZ_{white} = XYZ_{red} + XYZ_{green} + XYZ_{blue}$. This gives us:
+
+$$
+\begin{align}
+X_{red} + X_{green} + X_{blue} &= X_{white} \\
+Y_{red} + Y_{green} + Y_{blue} &= Y_{white} \\
+Z_{red} + Z_{green} + Z_{blue} &= Z_{white}
+\end{align}
+$$
+
+If we then use the sRGB values from steps 1 and 2 we get three equations:
+
+$$
+\begin{align}
+1.9394 \cdot Y_{red} + 0.5000 \cdot Y_{green} + 2.5000 \cdot Y_{blue} &= 0.9505 \\
+Y_{red} + Y_{green} + Y_{blue} &= 1 \\
+0.0909 \cdot Y_{red} + 0.1667 \cdot Y_{green} + 13.1667 \cdot Y_{blue} &= 1.0891
+\end{align}
+$$
+
+**Step 4:** Solve the three equations. Three equations with three unknowns have exactly one solution. For our sRGB example it becomes:
+
+$$
+\begin{align}
+Y_{red} &= 0.2126 \\
+Y_{green} &= 0.7152 \\
+Y_{blue} &= 0.0722
+\end{align}
+$$
+
+Put these values back in the formulas in step 2 and compute X and Z for all three primaries. These XYZ values of the three primaries are the columns of the matrix described at the beginning of this section.
 
 ### CCT (Correlated color temperature)
 
