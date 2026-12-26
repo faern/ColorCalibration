@@ -97,7 +97,11 @@ Chromaticity consists of the hue and saturation of light, and does not include i
 
 ![Plackian locus version of the chromaticity diagram](PlanckianLocus.png)
 
-The first image shows the CIE 1931 xy chromaticity space, also showing the chromaticities of black-body light sources of various temperatures, or more photographically explained as white temperatures.
+The first image shows the CIE 1931 xy chromaticity space, also showing the chromaticities of black-body light sources of various temperatures, or more photographically explained as white temperatures and more scientifically called the planckian locus.
+
+A paper on how to properly rended a chromaticity diagram can be found [here](https://eprints.whiterose.ac.uk/86672/1/aic2013_submission_511.pdf)
+
+Another comment from the author of the Rust `colorimetry` library about getting correct RGB colors for different coordinates in the chromaticity diagram: https://github.com/harbik/colorimetry/issues/32#issuecomment-2869128861
 
 ![Chromaticity diagram with common gamut triangles marked](Chromaticity-diagram-with-common-gamuts.png)
 
@@ -115,10 +119,17 @@ Given the shape of the chromaticity diagram, we can see that no single triangle 
 
 Sources:
 https://www.youtube.com/watch?v=O0nYJ0Mjx10
+https://www.youtube.com/watch?v=KDiTxWcD3ZE - Very good video on color mixing, the chromaticity diagram and similar!
 
 ### RGB color space
 
 To be written/figured out how to go from CIE xyY <-> RGB.
+
+### CCT (Correlated color temperature)
+
+Describes a color as a temperature and tint.
+
+https://github.com/harbik/colorimetry/issues/54#issuecomment-2891969900
 
 ### Spectrometer
 
@@ -165,7 +176,7 @@ Now measure the spectrum that the LEDs output with the spectrometer and obtain a
 
 Compute the CIE XYZ values for the spectrum and then from that the CIE xyY coordinates and from that the RGB values. The Y here will be nonsensical since we only have a relative SPD. So the same holds for RGB, the absolute values for each color channel has no value, only their relationship to each other. But we only care about the chromaticity anyway, so this is fine! We call these $R_{actual}, G_{actual}, B_{actual}$. *[Open question I don't have the answer to yet: Can I just skip the CIE XYZ -> CIE xyY steps. There are color matching functions for RGB that goes directly from SPD -> RGB. Are these equally good?]*
 
-Compute compensation factors ($C_r, C_g C_b$) for each color channel to make their actual output equally strong. The compensation factors above are the factors you would need to multiply your desired RGB values with before sending them to the LEDs in order to have them output something close to the chromaticity of the RGB value you expected:
+Compute compensation factors ($C_r, C_g, C_b$) for each color channel to make their actual output equally strong. The compensation factors above are the factors you would need to multiply your desired RGB values with before sending them to the LEDs in order to have them output something close to the chromaticity of the RGB value you expected:
 
 $$\begin{align}
 C_r &= \frac{R_{target}}{R_{actual}},\\
@@ -210,7 +221,7 @@ C_{sg} &= C_g / C_{max} = 0.875,\\
 C_{sb} &= C_b / C_{max} = 1.0\\
 \end{align}$$
 
-So to whitepoint calibrate your RGB values is software before sending them to the actual LED you need to multiply the red channel value with 0.778 and the green channel value with 0.876.
+So to whitepoint calibrate your RGB values in software before sending them to the actual LED you need to multiply the red channel value with 0.778 and the green channel value with 0.876.
 
 ### Color gamut calibration
 
@@ -272,3 +283,8 @@ Where $\{R_{input}, G_{input}, B_{input}\}$ is the RGB color you *want* to displ
 
 Sources:
 https://www.led-professional.com/resources-1/articles/avoiding-brightness-and-color-mismatch-with-proper-rgb-gamut-calibration
+
+
+https://www.dpreview.com/articles/2187587772/intro-to-colorimetry-how-colorimeters-work
+https://www.dpreview.com/articles/6848926575/intro-to-color-calibration-how-monitor-calibration-actually-works
+
