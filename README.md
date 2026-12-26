@@ -123,6 +123,28 @@ https://www.youtube.com/watch?v=KDiTxWcD3ZE - Very good video on color mixing, t
 
 ### RGB color space
 
+Encodes color as three values describing the mix of red, green and blue. The three color points create a triangle in the chromaticity diagram and mixing between the three can produce any color within that triangle. Red, green and blue are chosen as the primaries since they sit at basically the corners of the chromaticity diagram, and the biggest possible triangle we can create within the chromaticity diagram therefore ends up with corners in the red, green and blue areas respectively.
+
+There are many standardized RGB color spaces. A few examples include sRGB, Adobe RGB and Display P3. The thing that sets them apart, and what an RGB color space has to define is the following:
+
+1. Primaries: The exact chromaticities of its red, green and blue. This defines where the three corners of the triangle end up on the chromaticity diagram, and it also defines what set of chromaticities the color space can encode.
+2. White point: The exact chromaticity that the value `rgb(255, 255, 255)` should have.
+3. Encoding curve: How the RGB codes map to amount of light, i.e. the gamma curve.
+
+This means that it is not possible to say what color `rgb(255, 127, 0)` is without knowing what RGB color space it is in. If not specified, sRGB is the most commonly used RGB color space. That is for example what CSS uses.
+
+It is important to understand RGB color spaces if one for example wants to calibrate an RGB LED strip. The three LEDs in the strip represent three custom primaries and form their own color space, that you then have to map to for example sRGB if you want to send it "regular" RGB codes and get the output you expect.
+
+#### Gamma encoding
+
+RGB codes are often written as `rgb(255, 127, 0)`, or something similar. This is *gamma-encoded* RGB. These values do not directly represent how intense the light from that channel should be. Humans don't interpret light linearly. Human eyes can easily notice small differences in dark tones, but much less so in bright ones. So RGB spends more of its resolution or bits on the dark end. For example code 127 in sRGB is ~21% of that channel's full brightness. This matters most when RGB is encoded with one byte per channel, so there are only 256 brightness steps per channel. For high resolution representation, such as a 32 bit float per channel, this encoding does not solve any practical problem.
+
+RGB can be *decoded* into *Linear RGB* which does linearly represent the amount of light each channel should output. All color calculations, such as mixing, scaling, converting to XYZ must be done in linear RGB. Encoded RGB is for storage (image files etc.) and sending (network protocols, to monitors etc.), but linear RGB is for computations and mixing.
+
+Gamma encoding is more or less specific to the RGB color space. The CIE XYZ and xyY spaces are always linear. Some other color spaces have a similar encoding curve, for example CIELAB encodes values as roughly a cube root of XYZ, but it is not called gamma and does not exist to solve the same problem (it is there to make equal steps in the color space look roughly equal).
+
+#### XYZ <-> RGB
+
 To be written/figured out how to go from CIE xyY <-> RGB.
 
 ### CCT (Correlated color temperature)
