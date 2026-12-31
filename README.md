@@ -99,9 +99,9 @@ Z &= \frac{Y}{y}(1 - x - y).
 
 Chromaticity consists of the hue and saturation of light, and does not include its luminance/brightness. The chromaticity diagram represents all the chromaticities visible to the average person. It is called the gamut of human vision. Each color is defined by a pair of coordinates, x and y. These are called the chromaticity coordinates.
 
-![Plackian locus version of the chromaticity diagram](PlanckianLocus.png)
+![Planckian locus version of the chromaticity diagram](PlanckianLocus.png)
 
-The first image shows the CIE 1931 xy chromaticity space, also showing the chromaticities of black-body light sources of various temperatures, or more photographically explained as white temperatures and more scientifically called the planckian locus.
+The first image shows the CIE 1931 xy chromaticity space, also showing the chromaticities of black-body light sources of various temperatures, or more photographically explained as white temperatures and more scientifically called the Planckian locus.
 
 A paper on how to properly rended a chromaticity diagram can be found [here](https://eprints.whiterose.ac.uk/86672/1/aic2013_submission_511.pdf)
 
@@ -247,11 +247,46 @@ $$
 
 Put these values back in the formulas in step 2 and compute X and Z for all three primaries. These XYZ values of the three primaries are the columns of the matrix described at the beginning of this section.
 
-### CCT (Correlated color temperature)
+### CCT - Correlated color temperature
 
-Describes a color as a temperature and tint.
+White light is often described in terms of temperature (CCT), measured in kelvin (K). It is common to talk about a light source as warm or cold. Warm (yellowish) light has a low temperature and cold (bluish) light has a high temperature. Sunlight is around 2000K at sunrise and sunset, and around 5500K at noon. See [temperature of sunlight](#temperature-cct-of-sunlight) for details.
 
-https://github.com/harbik/colorimetry/issues/54#issuecomment-2891969900
+The CCT of a chromaticity is the temperature of the closest point on the [Planckian locus](#planckian-locus). The distance between your chromaticity coordinate (the color of your light source) and the chromaticity coordinate of its temperature point on the locus is the **tint** of the color and is called Duv. These two points form a line that is perpendicular to the Planckian locus path. This distance is not measured in the xy chromaticity diagram, but instead in the CIE 1960 diagram that uses u and v as the coordinates, hence the name Duv.
+
+The u and v coordinates are calculated from x and y:
+
+$$
+\begin{align}
+u &= \frac{4x}{-2x + 12y + 3} \\
+v &= \frac{6y}{-2x + 12y + 3}
+\end{align}
+$$
+
+Tint (Duv) has a sign. Positive is above the curve (towards green), and negative is below the curve (towards pink).
+
+Color temperature only works near the Planckian locus curve. A pure green also has a closest point on the curve, but calling it a temperature is meaningless as it is not perceived as a white color to begin with. It is common to limit Duv to within ±0.05.
+
+A good example is the common D65 white point (and illuminant). It has a CCT of about 6504K and a Duv of about +0.003, so it lies slightly on the green side of the curve.
+
+CCT is [a mathematical concept], defined with the CIE 1931 observer, and should not be calculated with any other observer.
+
+[a mathematical concept]: https://github.com/harbik/colorimetry/issues/54#issuecomment-2891969900
+
+#### Planckian locus
+
+A black body is an idealized object that absorbs all light that hits it, so the light it gives off depends only on its temperature. The Planckian locus (or black body locus) is the path that maps out the chromaticity of this idealized incandescent black body as the black body temperature changes.
+
+At low temperatures it is deep red, and then it progresses through orange, yellow, white and finally towards blue as the temperature rises. This creates a path that starts out in the red corner of the chromaticity diagram and curves via the white center and towards the blue corner.
+
+#### Temperature (CCT) of sunlight
+
+The surface temperature of the sun is around 5800K. The sun is not a perfect black body, so its CCT does not exactly match its surface temperature, but it is pretty close. It is common to refer to the sun as having a CCT of just under 6000K.
+
+On earth the sunlight changes during the day. It's warm reddish around 2000K during sunrise and sunset, and around 5500K around noon. The reason for this is that the sunlight is scattered slightly when it hits the air molecules in our atmosphere. The air molecules scatter blue light roughly 4 times as red light. This is why the sky is blue: What we perceive as the sky is (mostly blue) sunlight that has bounced on air molecules.
+
+The reason why sunrise and sunset is much warmer (more red) is because the sunlight has to travel through a lot more air before it reaches you, so a larger proportion of the blue light has been scattered away, and so far away from you that this blue light never reaches your eyes.
+
+Daylight is commonly said to be 6500K (hence the D65 illuminant). Daylight is the mix of the 5500K noon sunlight plus skylight, which is the blue light from the sky.
 
 ### Spectrometer
 
