@@ -66,7 +66,11 @@ Source: https://www.waveformlighting.com/color-matching/what-is-d65-and-what-is-
 
 ### White point
 
-To be written
+The white point of a color space is the chromaticity that represents white in that color space. For example in RGB it is the chromaticity that `rgb(255, 255, 255)` should have.
+
+White points are often named after an illuminant, such as D65. But they are not the same thing. An illuminant defines the full spectrum of a light source, while a white point is just the chromaticity of that spectrum. For example, sRGB uses the D65 white point. But if you measure the spectrum of a monitor showing white, its spectrum composed of red, green and blue will look nothing like the D65 illuminant. Yet the two look the same to us, since they have the same chromaticity. Different spectra that look the same are called *metamers*, and the phenomenon is called *metamerism*.
+
+The difference in spectrum matters when the light source is used to light up objects. The white will look correct when looking directly at the light. But since the spectrum is different, objects lit by that light source can look noticeably different compared to if they were lit by the reference illuminant that defined the white point, for example daylight in the case of D65. This difference is what CRI and TM-30 measure.
 
 ### CIE xyY color space - chromaticity
 
