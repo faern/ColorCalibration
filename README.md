@@ -288,28 +288,42 @@ The reason why sunrise and sunset is much warmer (more red) is because the sunli
 
 Daylight is commonly said to be 6500K (hence the D65 illuminant). Daylight is the mix of the 5500K noon sunlight plus skylight, which is the blue light from the sky.
 
+## Light measuring hardware
+
 ### Spectrometer
 
-A spectrometer measures *relative* intensity of light as a function of wavelength. A diffraction grating normally in the reflection geometry is used to disperse the light onto a CCD camera. Each pixel will receive a small bandwidth of the incoming radiation.
+A spectrometer measures *relative* intensity of light as a function of wavelength. In general a spectrometer is built from the following components, if we follow how the light enters it and becomes a digital reading:
+
+1. **Slit:** A narrow opening that lets in a thin line of light. The sensor sees this line once for every wavelength in the incoming light, each at a different position thanks to the grating. The narrower the slit, the thinner the lines and the easier it is to tell nearby wavelengths apart. The downside of a narrow slit is that it lets in less light which can make it harder to measure weaker light sources.
+2. **Collimating lens:** *(optional)* Makes the spreading cone of light from the slit into a parallel beam, so that all light hits the grating at the same angle. This matters because the direction in which light leaves the grating depends on both the wavelength and the angle it arrives at. With a parallel beam, the direction depends only on the wavelength. High end spectrometers have this lens, or a curved mirror performing the same task. Simple DIY spectrometers often leave this component out, and rely on the light being almost parallel anyway due to the grating sitting far enough from the slit.
+3. **Grating:** A surface with very fine evenly spaced lines, which sends each wavelength that hits it off in a slightly different direction. This is what separates the line of light from the slit into one line per wavelength. There are gratings that reflect light, and those that let it through.
+4. **Lens:** Focuses the light, so that each wavelength becomes a sharp line on the sensor. In a DIY spectrometer built from a webcam, this is the webcam's own lens.
+5. **Sensor:** A camera sensor or similar light intensity sensors spread out in a row or matrix. Since each wavelength leaves the grating at its own angle, each wavelength lands on a different part of the sensor. This allows reading the intensity of each incoming wavelength.
 
 ![a spectrometer with a diffraction grating and a CCD camera](spectrometer.png)
 
-The output of a spectrometer is a *relative* [spectral power distribution](#spectral-power-distribution).
+The output of a [calibrated](#calibrating-a-spectrometer) spectrometer is a *relative* [spectral power distribution](#spectral-power-distribution).
 
-You can actually make a decent makeshift spectrometer with a DVD as a jitter, a webcam as sensor and a slit in a black box to capture light in only one direction. There are a bunch of tutorials and videos for this online. Here are a few:
+You can actually make a decent makeshift spectrometer with a DVD as a grating, a webcam as sensor and a slit in a black box to let in a thin line of light. There are a bunch of tutorials and videos for this online. Here are a few:
 
-https://hackaday.io/project/28529-portable-dvd-spectroscope
-https://www.youtube.com/watch?v=MgogwcXUIoc
+* https://hackaday.io/project/28529-portable-dvd-spectroscope
+* https://www.youtube.com/watch?v=MgogwcXUIoc
+
+#### Calibrating a spectrometer
+
+To be written
 
 ### Spectroradiometer
 
-A spectroradiometer is a spectrometer with light intensity calibration. So the measured light at each wavelength will have a unit associated with it instead of just being relative to the other wavelengths. This unit could be radiometric such as Watts/m2 or photometric such as Lux.
+A spectroradiometer is a spectrometer that is also calibrated for absolute light intensity. So the measured light at each wavelength has a unit, usually watts per square meter per nanometer (W/m²/nm), instead of just being relative to the other wavelengths.
 
-This tool is needed to fully measure light and compute its XYZ values. However, these tools are prohibitively expensive, and in the end, we don't really need the intensity of the light to compute the chromaticity differences we need to calibrate the LEDs.
+These tools are prohibitively expensive, and in the end, we don't really need the intensity of the light to compute the chromaticity differences we need to calibrate the LEDs. A calibrated spectrometer is enough.
 
 ### Photometer/Radiometer
 
-Measures total light illuminance (lux) or radiance (watts/m^2). So it only measures the intensity of light, not what color it is or consists of. We have no use for these in this guide. I just wanted to mention the term since there are so many gadgets with very confusingly similar names.
+Both tools measure the total amount of light, without telling you what wavelengths it consists of. A radiometer measures the physical power of the light (irradiance, in W/m²). A photometer measures how bright the light is to the human eye (illuminance, in lux).
+
+Since these tools don't measure the color of light, we have no use for these in this guide. I just wanted to mention the terms since there are so many gadgets with very confusingly similar names.
 
 Sources:
 
